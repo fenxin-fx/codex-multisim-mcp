@@ -1,0 +1,53 @@
+name: Build and package
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build native bridge
+        shell: powershell
+        run: .\build.ps1
+
+      - name: Test MCP protocol
+        shell: powershell
+        run: node .\test\protocol-smoke.js
+
+      - name: Test installer generation
+        shell: powershell
+        run: .\install.ps1 -DryRun
+
+      - name: Package release archive
+        shell: powershell
+        run: .\scripts\package-release.ps1 -Version "1.0.0"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: codex-multisim-mcp-windows-v1.0.0
+          path: dist/codex-multisim-mcp-windows-v1.0.0.zip
+
+      - name: Attach archive to GitHub Release
+        if: github.event_name == 'release'
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "dist/codex-multisim-mcp-windows-v1.0.0.zip" --clobber

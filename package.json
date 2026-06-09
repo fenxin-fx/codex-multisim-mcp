@@ -1,0 +1,16 @@
+{
+  "name": "codex-multisim-mcp",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Local MCP server for NI Multisim component placement and wiring",
+  "main": "src/server.js",
+  "scripts": {
+    "build": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File build.ps1",
+    "start": "node src/server.js",
+    "test": "node test/protocol-smoke.js",
+    "pack:windows": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/package-release.ps1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
